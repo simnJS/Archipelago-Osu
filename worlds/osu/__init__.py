@@ -5,7 +5,6 @@ from worlds.AutoWorld import WebWorld, World
 from .Items import OsuItem, item_data_table, item_table, osu_song_data, osu_song_pool, find_beatmapset
 from .Locations import OsuLocation, location_table, location_data_table
 from .Options import OsuOptions
-from .Regions import region_data_table
 from math import floor
 from copy import deepcopy, copy
 from multiprocessing import Process
@@ -90,6 +89,9 @@ class OsuWorld(World):
         starting_song_count = self.options.starting_songs
         additional_song_count = self.options.additional_songs
         song_count = additional_song_count+starting_song_count
+        setting_problems = self.get_setting_problems()
+        for problem in setting_problems:
+            logging.warning(f"Player {self.player} ({self.player_name}): {problem}")
 
         # Get the valid songs and shuffle them
         song_data_raw = self.get_eligible_songs()
@@ -102,7 +104,8 @@ class OsuWorld(World):
             if potiental_song_count < starting_song_count+16:
                 raise OptionError(f"Player {self.player}'s settings cannot generate enough songs, their settings only "
                                 f"allow {len(song_data_raw)+len(self.options.include_songs.value)} out of " 
-                                f"{song_count+1} requested songs, or the {starting_song_count+16} minimum songs.")
+                                f"{song_count+1} requested songs, or the {starting_song_count+16} minimum songs."
+                                  f"{''.join(' ' + problem for problem in setting_problems)}")
             else:
                 # Otherwise, we can lower the song count such that we have enough songs.
                 song_count = len(song_data_raw)+len(self.options.include_songs.value)-1
@@ -170,6 +173,20 @@ class OsuWorld(World):
         if self.location_count < minimum_location_count:
             self.location_count = minimum_location_count
 
+    def get_setting_problems(self) -> list[str]:
+        """Settings which contradict each other, to explain why few or no songs are found"""
+        problems = []
+        if self.options.minimum_length.value > self.options.maximum_length.value:
+            problems.append("minimum_length is higher than maximum_length.")
+        if self.options.minimum_age.value < self.options.maximum_age.value:
+            problems.append("minimum_age (the newest year) is before maximum_age (the oldest year).")
+        for name, mode in self.modes.items():
+            if mode.minimum_difficulty > mode.maximum_difficulty:
+                problems.append(f"The minimum star rating for {name} is higher than the maximum.")
+        if all(mode.maximum_difficulty == -1 for mode in self.modes.values()):
+            problems.append("Every game mode is excluded.")
+        return problems
+
     def get_eligible_songs(self) -> list[dict]:
         song_list = []
         for beatmapset in osu_song_data:
@@ -208,7 +225,8 @@ class OsuWorld(World):
         for difficulty in beatmapset["beatmaps"]:
             mode = self.modes[difficulty['mode']]
             # excluded modes will have -1 for both
-            if mode.minimum_difficulty <= difficulty['sr'] * 100 <= mode.maximum_difficulty:
+            # rounded, as 2.3 * 100 is 229.99999999999997 and would miss a minimum of 230
+            if mode.minimum_difficulty <= round(difficulty['sr'] * 100) <= mode.maximum_difficulty:
                 found_difficulties.append(difficulty['id'])
         if found_difficulties:
             return found_difficulties

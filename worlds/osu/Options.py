@@ -2,6 +2,9 @@ from Options import Toggle, Option, Range, Choice, DeathLink, ItemSet, OptionSet
 from dataclasses import dataclass
 from .Items import get_song_data
 
+# follows the song data, so updating it is enough to allow newer years
+NEWEST_YEAR = max(beatmapset['ranked_date'] for beatmapset in get_song_data())
+
 
 class StartingSongs(Range):
     """The number of songs that will be automatically unlocked at the start of a run."""
@@ -43,8 +46,8 @@ class MinimumAge(Range):
     """The newest year to pick beatmapsets from.
     """
     range_start = 2007
-    range_end = 2025
-    default = 2025
+    range_end = NEWEST_YEAR
+    default = NEWEST_YEAR
     display_name = "Minimum Age"
 
 
@@ -52,7 +55,7 @@ class MaximumAge(Range):
     """The oldest year to pick beatmapsets from.
     """
     range_start = 2007
-    range_end = 2025
+    range_end = NEWEST_YEAR
     default = 2007
     display_name = "Maximum Age"
 
