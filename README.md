@@ -1,3 +1,22 @@
+# osu! pour Archipelago, avec une interface
+
+Fork de [lilymnky-F/Archipelago-Osu](https://github.com/lilymnky-F/Archipelago-Osu) : le client osu! a des onglets
+« Morceaux » et « Réglages », en français sur un système français, plus des corrections.
+
+**Installation :** télécharge [osu.apworld](release/osu.apworld) puis double-clique dessus, ou place-le dans le dossier
+`custom_worlds` d'Archipelago. Les onglets demandent Archipelago 0.6.2 ou plus récent.
+La configuration du compte osu! est expliquée dans le [guide](worlds/osu/docs/guide_en.md) (en anglais).
+
+Testé avec un serveur Archipelago local et une fausse API osu!. Pas encore testé avec les vrais serveurs osu!, ni sous
+Windows ou macOS.
+
+| Morceaux | Réglages |
+|---|---|
+| ![Liste des morceaux](release/screenshots/morceaux.png) | ![Réglages](release/screenshots/reglages.png) |
+| ![Connexion](release/screenshots/connexion.png) | ![Difficultés](release/screenshots/difficultes.png) |
+
+---
+
 # [Archipelago](https://archipelago.gg) ![Discord Shield](https://discordapp.com/api/guilds/731205301247803413/widget.png?style=shield) | [Install](https://github.com/ArchipelagoMW/Archipelago/releases)
 
 Archipelago provides a generic framework for developing multiworld capability for game randomizers. In all cases,
